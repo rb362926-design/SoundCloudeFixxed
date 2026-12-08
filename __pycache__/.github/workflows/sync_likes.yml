@@ -1,0 +1,39 @@
+name: Auto-Sync SoundCloud Library (memember)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sync_library.py'
+      - '.github/workflows/sync_likes.yml'
+  schedule:
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Sync SoundCloud likes & wave
+        run: python sync_library.py memember
+
+      - name: Commit updated library.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add library.json
+          git diff --staged --quiet || git commit -m "Auto-update SoundCloud library (memember)"
+          git push
